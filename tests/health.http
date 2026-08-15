@@ -1,0 +1,4 @@
+@baseUrl = http://localhost:10000
+
+### Health does not require authentication
+GET {{baseUrl}}/health

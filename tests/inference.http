@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:10000
+@apiKey = replace-me
+
+### List models
+GET {{baseUrl}}/v1/models
+Authorization: Bearer {{apiKey}}
+
+### Chat completion
+POST {{baseUrl}}/v1/chat/completions
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "model": "lfm-350m",
+  "messages": [
+    {"role": "user", "content": "Reply with exactly: Nexus online"}
+  ],
+  "max_tokens": 32,
+  "temperature": 0.1
+}
+
+### Simple generation
+POST {{baseUrl}}/v1/generate
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "prompt": "NexusSkyServer is",
+  "max_tokens": 32
+}

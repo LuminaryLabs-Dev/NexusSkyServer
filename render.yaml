@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: nexus-sky-server
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NEXUS_API_KEY
+        sync: false
+      - key: NEXUS_MODEL
+        value: LiquidAI/LFM2.5-350M-GGUF
+      - key: NEXUS_MODEL_FILE
+        value: LFM2.5-350M-Q4_K_M.gguf
+      - key: NEXUS_MODEL_ALIAS
+        value: lfm-350m
+      - key: NEXUS_CONTEXT
+        value: "4096"
+      - key: NEXUS_MAX_OUTPUT
+        value: "512"
+      - key: NEXUS_TEMPERATURE
+        value: "0.1"
+      - key: NEXUS_TOP_K
+        value: "50"
+      - key: NEXUS_CORS_ORIGINS
+        value: "*"
