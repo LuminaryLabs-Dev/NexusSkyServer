@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import subprocess
 import time
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -46,7 +48,7 @@ class LlamaCppBackend(InferenceBackend):
             "--alias",
             self.settings.model_alias,
             "--parallel",
-            str(self.settings.parallel),
+            "1",
             "--jinja",
             "--no-webui",
             "--log-timestamps",
@@ -93,6 +95,46 @@ class LlamaCppBackend(InferenceBackend):
 
     async def chat(self, payload: dict[str, Any]) -> dict[str, Any]:
         return await self._post_json("/v1/chat/completions", payload)
+
+    async def stream_chat(self, payload: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
+        stream_payload = dict(payload)
+        stream_payload["stream"] = True
+        try:
+            async with self.client.stream(
+                "POST",
+                "/v1/chat/completions",
+                json=stream_payload,
+            ) as response:
+                if response.status_code >= 400:
+                    raw = (await response.aread()).decode("utf-8", errors="replace")
+                    try:
+                        detail: Any = json.loads(raw)
+                    except ValueError:
+                        detail = raw
+                    raise BackendError(
+                        f"llama.cpp returned HTTP {response.status_code}: {detail}",
+                        status_code=response.status_code,
+                    )
+
+                async for line in response.aiter_lines():
+                    if not line or not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        yield json.loads(data)
+                    except ValueError as exc:
+                        raise BackendError(
+                            "llama.cpp returned invalid streaming JSON",
+                            status_code=502,
+                        ) from exc
+        except httpx.TimeoutException as exc:
+            raise BackendError("Inference request timed out", status_code=504) from exc
+        except BackendError:
+            raise
+        except httpx.HTTPError as exc:
+            raise BackendError(f"Inference backend unavailable: {exc}", status_code=502) from exc
 
     async def complete(self, payload: dict[str, Any]) -> dict[str, Any]:
         return await self._post_json("/v1/completions", payload)

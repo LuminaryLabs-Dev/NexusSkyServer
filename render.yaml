@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: nexus-sky-server
+    name: nexusliquidskyserver
     runtime: docker
     plan: free
     branch: main
@@ -10,6 +10,8 @@ services:
     envVars:
       - key: NEXUS_API_KEY
         sync: false
+      - key: NEXUS_SERVICE_NAME
+        value: NexusLiquidSkyServer
       - key: NEXUS_MODEL
         value: LiquidAI/LFM2.5-350M-GGUF
       - key: NEXUS_MODEL_FILE
@@ -19,10 +21,26 @@ services:
       - key: NEXUS_CONTEXT
         value: "4096"
       - key: NEXUS_MAX_OUTPUT
-        value: "512"
+        value: "1024"
       - key: NEXUS_TEMPERATURE
         value: "0.1"
       - key: NEXUS_TOP_K
         value: "50"
+      - key: NEXUS_PARALLEL
+        value: "1"
+      - key: NEXUS_QUEUE_DEPTH
+        value: "4"
+      - key: NEXUS_SESSION_TTL
+        value: "1800"
+      - key: NEXUS_SESSION_HISTORY_MESSAGES
+        value: "6"
+      - key: NEXUS_SESSION_HISTORY_CHARS
+        value: "4000"
+      - key: NEXUS_MAX_INPUT_CHARS
+        value: "8000"
+      - key: NEXUS_MAX_WORKFLOW_CALLS
+        value: "4"
+      - key: NEXUS_SSE_KEEPALIVE_SECONDS
+        value: "10"
       - key: NEXUS_CORS_ORIGINS
         value: "*"

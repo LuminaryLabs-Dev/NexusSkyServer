@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:10000
+@apiKey = replace-me
+
+### Create temporary session
+POST {{baseUrl}}/v1/sessions
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "desired_style": "concise technical"
+}
+
+### Smart response
+POST {{baseUrl}}/v1/respond
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "message": "Compare the approaches and give me a plan.",
+  "mode": "auto",
+  "format": "markdown"
+}
+
+### Explicit structured JSON plan
+POST {{baseUrl}}/v1/respond
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "message": "What should we build next?",
+  "mode": "plan",
+  "format": "json"
+}
+
+### SSE stream
+POST {{baseUrl}}/v1/respond
+Authorization: Bearer {{apiKey}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{
+  "message": "Explain what this server does.",
+  "mode": "auto",
+  "format": "markdown",
+  "stream": true
+}

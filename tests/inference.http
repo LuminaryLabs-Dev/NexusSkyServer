@@ -5,7 +5,7 @@
 GET {{baseUrl}}/v1/models
 Authorization: Bearer {{apiKey}}
 
-### Chat completion
+### Chat completion compatibility endpoint
 POST {{baseUrl}}/v1/chat/completions
 Authorization: Bearer {{apiKey}}
 Content-Type: application/json

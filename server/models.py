@@ -36,3 +36,27 @@ class GenerateRequest(BaseModel):
     temperature: float | None = Field(default=None, ge=0.0, le=2.0)
     top_k: int | None = Field(default=None, ge=0)
     stop: str | list[str] | None = None
+
+
+ResponseMode = Literal[
+    "auto",
+    "direct",
+    "conversational",
+    "structured",
+    "plan",
+    "extract",
+]
+ResponseFormat = Literal["text", "markdown", "json"]
+
+
+class RespondRequest(BaseModel):
+    session: str | None = None
+    message: str = Field(min_length=1)
+    mode: ResponseMode = "auto"
+    format: ResponseFormat = "markdown"
+    stream: bool = False
+    max_tokens: int | None = Field(default=None, gt=0)
+
+
+class SessionCreateRequest(BaseModel):
+    desired_style: str | None = Field(default=None, max_length=200)
